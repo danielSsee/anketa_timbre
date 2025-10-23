@@ -137,30 +137,39 @@ function splitTokens(paras){
 }
 
 function renderText(sec){
-  const host=el("#text"); host.innerHTML="";
-  TOKENS=splitTokens(sec.paras);
+  const host = el("#text");
+  host.innerHTML = "";
+  TOKENS = splitTokens(sec.paras);
   selectedB.clear(); selectedC.clear();
 
-  const klim=Math.max(8,Math.min(25,Math.ceil(TOKENS.filter(t=>t!=="\n").length*.08)));
-  el("#klim").textContent=klim;
-  el("#wcount").textContent=TOKENS.filter(t=>t!=="\n").length;
-  el("#bcount").textContent="0"; el("#ccount").textContent="0";
+  const klim = Math.max(8, Math.min(25, Math.ceil(TOKENS.filter(t => t !== "\n").length * .08)));
+  el("#klim").textContent = klim;
+  el("#wcount").textContent = TOKENS.filter(t => t !== "\n").length;
+  el("#bcount").textContent = "0";
+  el("#ccount").textContent = "0";
 
-  let idx=0;
-  const paragraph=document.createElement("p");
-  for(const t of TOKENS){
-    if(t==="\n"){ host.appendChild(paragraph.cloneNode(true)); paragraph.innerHTML=""; continue }
-    idx+=1;
-    const span=document.createElement("span");
-    span.className="token";
-    span.dataset.idx=String(idx);
-    span.dataset.word=t;
-    span.innerHTML=`${t}<sup class="num" style="display:none">${idx}</sup>`;
-    span.addEventListener("click",()=>onTokenClick(span));
+  let idx = 0;
+  let paragraph = document.createElement("p");
+
+  for (const t of TOKENS) {
+    if (t === "\n") {
+      if (paragraph.childNodes.length) host.appendChild(paragraph);
+      paragraph = document.createElement("p"); // ← новый абзац без клонирования
+      continue;
+    }
+    idx += 1;
+    const span = document.createElement("span");
+    span.className = "token";
+    span.dataset.idx = String(idx);
+    span.dataset.word = t;
+    span.innerHTML = `${t}<sup class="num" style="display:none">${idx}</sup>`;
+    span.addEventListener("click", () => onTokenClick(span)); // обработчик сохраняется
     paragraph.appendChild(span);
     paragraph.appendChild(document.createTextNode(" "));
   }
-  if(paragraph.childNodes.length) host.appendChild(paragraph);
+
+  if (paragraph.childNodes.length) host.appendChild(paragraph);
+
 }
 
 function updateVisual(span, idx){
@@ -303,5 +312,6 @@ document.querySelector("#submitBtn").addEventListener("click",submit);
 </script>
 </body>
 </html>
+
 
 
